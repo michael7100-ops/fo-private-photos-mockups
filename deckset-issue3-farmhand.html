@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue 3 — Farmhand Assisted Flirts in-context (coachmark + nudge)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --green:#1d7138; --green-border:#509a42; --green-soft:#eff5f1; --green-hover:#15803d;
+    --gold:#E8B11E; --gold-deep:#C8901A; --ink:#0f172a;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:#0b1220; color:#e5e7eb;
+        font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  /* deck chrome */
+  .stage{ min-height:100vh; display:flex; flex-direction:column; }
+  .slide{ display:none; flex:1; padding:38px 46px 92px; animation:fade .35s ease; }
+  .slide.active{ display:flex; flex-direction:column; }
+  @keyframes fade{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+  .kicker{ font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:800; }
+  h1.title{ font-size:30px; line-height:1.15; font-weight:800; color:#fff; margin:.35rem 0 0; }
+  .lead{ color:#9ca3af; font-size:15px; max-width:900px; margin-top:.5rem; }
+  .tag{ display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800;
+        padding:3px 10px; border-radius:999px; }
+  .tag-low{ background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.35); }
+  .tag-med{ background:rgba(234,179,8,.14); color:#facc15; border:1px solid rgba(234,179,8,.35); }
+  .tag-impact{ background:rgba(59,130,246,.14); color:#60a5fa; border:1px solid rgba(59,130,246,.35); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; }
+  .panel{ background:#111a2e; border:1px solid #1e293b; border-radius:16px; padding:18px; }
+  .procon{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .pros,.cons{ border-radius:12px; padding:12px 14px; font-size:13px; }
+  .pros{ background:rgba(34,197,94,.08); border:1px solid rgba(34,197,94,.25); }
+  .cons{ background:rgba(234,179,8,.07); border:1px solid rgba(234,179,8,.22); }
+  .pros h4,.cons h4{ margin:0 0 6px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .pros h4{ color:#4ade80; } .cons h4{ color:#f6c453; }
+  .pros ul,.cons ul{ margin:0; padding-left:16px; color:#cbd5e1; } .pros li,.cons li{ margin:3px 0; }
+  .narr{ background:rgba(255,255,255,.03); border-left:3px solid var(--gold); border-radius:0 10px 10px 0;
+         padding:12px 16px; margin-top:14px; font-size:14px; color:#d1d5db; max-width:1050px; }
+  .narr b{ color:#fff; }
+  .caption{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
+  .cap-now{ color:#94a3b8; } .cap-new{ color:#4ade80; } .cap-bad{ color:#f87171; }
+
+  /* ===== faithful FarmersOnly primitives ===== */
+  .phone{ width:340px; background:#fff; border-radius:26px; border:7px solid #111827;
+          box-shadow:0 12px 40px rgba(0,0,0,.4); overflow:hidden; color:#111827; }
+  .phead{ text-align:center; font-weight:600; color:#1f2937; padding:12px 0 4px; font-size:14px; }
+  .carousel{ display:flex; gap:.7rem; overflow-x:auto; padding:.5rem .8rem; }
+  .tile{ flex:0 0 auto; width:7rem; height:7rem; position:relative; }
+  .photo{ background:linear-gradient(135deg,#cbd5e1,#94a3b8); }
+  .photo2{ background:linear-gradient(135deg,#d8cfc0,#a99e89); }
+  .photo3{ background:linear-gradient(135deg,#cdd8cb,#8fa389); }
+  .blur10{ filter:blur(9px); transform:scale(1.12); }
+  .blur18{ filter:blur(16px); transform:scale(1.12); }
+  .rounded-lg2{ border-radius:.5rem; }
+  .arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:10; width:30px; height:30px;
+          display:grid; place-items:center; background:#e5e7eb; color:#374151; border-radius:999px;
+          box-shadow:0 1px 3px rgba(0,0,0,.2); font-size:14px; }
+  .x{ position:absolute; top:-7px; right:-7px; width:20px; height:20px; display:grid; place-items:center;
+      background:#dc2626; color:#fff; border-radius:999px; font-size:11px; z-index:10; }
+  .star{ position:absolute; bottom:22px; right:6px; width:20px; height:20px; display:grid; place-items:center;
+         background:#fff; border-radius:999px; font-size:11px; z-index:10; }
+  .chip{ font-size:10px; line-height:1; }
+  .ds{ filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
+  .badge-priv{ position:absolute; top:4px; left:4px; background:#fff; color:var(--green);
+               border-radius:999px; padding:2px 5px; z-index:10; }
+  .pill{ position:absolute; bottom:4px; left:4px; z-index:10; border-radius:999px; padding:5px 9px;
+         display:flex; align-items:center; gap:4px; box-shadow:0 1px 4px rgba(0,0,0,.2); font-weight:700; }
+  .pill-make{ background:rgba(255,255,255,.95); color:#4b5563; }
+  .pill-priv{ background:var(--green); color:#fff; }
+  .newrib{ position:absolute; top:-8px; left:-6px; z-index:20; background:var(--gold); color:#3a2c00;
+           font-size:9px; font-weight:900; letter-spacing:.05em; padding:2px 7px; border-radius:999px;
+           box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .lockstack{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+              justify-content:center; gap:6px; }
+  .scrim{ position:absolute; inset:0; background:rgba(0,0,0,.30); }
+  .scrim-grad{ position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,.05) 55%); }
+  .unlockpill{ background:var(--gold); color:#fff; font-weight:800; border-radius:999px;
+               font-size:10px; padding:3px 10px; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .plus{ position:absolute; inset:0; background:rgba(0,0,0,.5); border-radius:.5rem; display:grid;
+         place-items:center; color:#fff; font-size:11px; font-weight:700; }
+
+  /* deck footer nav */
+  .navbar{ position:fixed; bottom:0; left:0; right:0; height:64px; background:#0b1220ee;
+           backdrop-filter:blur(8px); border-top:1px solid #1e293b; display:flex; align-items:center;
+           justify-content:space-between; padding:0 24px; z-index:50; }
+  .dots{ display:flex; gap:7px; }
+  .dot{ width:9px; height:9px; border-radius:999px; background:#334155; cursor:pointer; transition:.2s; }
+  .dot.on{ background:var(--gold); transform:scale(1.25); }
+  .navbtn{ background:#1e293b; color:#e5e7eb; border:1px solid #334155; border-radius:10px;
+           padding:9px 16px; font-weight:700; font-size:13px; cursor:pointer; }
+  .navbtn:hover{ background:#273449; }
+  .counter{ font-size:12px; color:#64748b; font-weight:700; letter-spacing:.05em; }
+  .svglock{ display:block; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lock" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></symbol></svg>
+
+<div class="stage">
+
+<!-- ============ SLIDE 0 — ISSUE 3 · FARMHAND COACHMARK ============ -->
+<section class="slide active">
+  <div class="kicker">Issue 3 · Farmhand Assisted Flirts</div>
+  <h1 class="title">An in-context <span style="color:var(--green-border)">coachmark</span> on the Farmhand suggestion</h1>
+  <div style="display:flex; gap:10px; margin-top:10px;"><span class="tag tag-med">Effort · Med</span><span class="tag tag-impact">Impact · builds trust in the AI opener</span><span class="tag" style="background:rgba(148,163,184,.15); color:#cbd5e1; border:1px solid #475569;">Gated on Farmhand GA</span></div>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="caption cap-new">First time the flirt sheet opens</div>
+      <div class="phone" style="position:relative; overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#fff;">
+          <div style="background:var(--green); color:#fff; font-weight:900; font-size:9px; line-height:1.05; padding:4px 6px; border-radius:5px; text-align:center;">FARMERS<br>ONLY</div>
+          <div style="border:1.5px solid var(--green-border); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; color:#374151;">🐎 3 online!</div>
+          <div style="display:flex; gap:5px; align-items:center;"><span style="position:relative; font-size:13px;">🔔<span style="position:absolute; top:-2px; right:-2px; width:7px; height:7px; background:#dc2626; border-radius:999px;"></span></span><div style="width:22px; height:22px; border-radius:999px; background:var(--green);"></div></div>
+        </div>
+        <div style="height:74px; background:radial-gradient(circle at 50% 35%, #2f8f4e, #1d7138); filter:blur(1px);"></div>
+        <div style="background:#fff; border-radius:18px 18px 0 0; margin-top:-14px; position:relative; padding:10px 12px 14px;">
+          <div style="width:34px; height:4px; background:#e5e7eb; border-radius:99px; margin:0 auto 8px;"></div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="width:30px; height:30px; border-radius:999px; background:var(--green);"></div>
+            <div><div style="font-size:9px; letter-spacing:.1em; color:#9ca3af; font-weight:700;">FLIRT WITH</div><div style="font-family:Georgia,serif; font-size:15px; color:#1f2937;">farmgal713091823, 29</div></div>
+          </div>
+          <div style="border:1.5px solid var(--green-border); background:var(--green-soft); border-radius:12px; padding:10px; box-shadow:0 0 0 3px var(--gold);">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+              <span style="background:var(--green); color:#fff; font-weight:800; font-size:9px; padding:2px 5px; border-radius:4px;">FO</span>
+              <span style="font-size:9px; font-weight:800; letter-spacing:.03em; color:#6b7280;">FARMHAND'S SUGGESTED FLIRT:</span>
+              <span style="margin-left:auto; background:var(--green); color:#fff; width:16px; height:16px; border-radius:4px; display:grid; place-items:center; font-size:10px; font-weight:800;">?</span>
+            </div>
+            <div style="font-family:Georgia,serif; font-size:15px; color:#1f2937;">What kind of horse is Dusty?</div>
+            <div style="text-align:right; margin-top:6px; color:var(--green); font-weight:800; font-size:10px; letter-spacing:.03em;">TAP TO SEND →</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:10px;">
+            <span style="color:var(--green); font-weight:700;">↻ Have your Farmhand try again</span>
+            <span style="color:#9ca3af;">No thanks — classic flirts</span>
+          </div>
+          <div style="margin:10px 4px 0; background:#111827; color:#fff; border-radius:12px; padding:11px 13px; position:relative;">
+            <div style="position:absolute; top:-7px; left:44px; width:14px; height:14px; background:#111827; transform:rotate(45deg);"></div>
+            <div style="font-size:12px; font-weight:800; color:var(--gold);">Meet your Farmhand</div>
+            <div style="font-size:11px; color:#e5e7eb; margin-top:3px;">It wrote this opener from their profile. Tap to send, or ask for another.</div>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;"><button style="background:var(--green); color:#fff; border:none; border-radius:8px; padding:5px 14px; font-size:12px; font-weight:700;">Got it</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:center;">
+      <div class="caption cap-new">Why a coachmark, not just the info icon</div>
+      <ul style="font-size:14px; color:#cbd5e1; padding-left:18px; margin:6px 0 0;">
+        <li style="margin:7px 0;">The info icon (?) is <b>low-discovery</b> — most members won't tap it. A one-time coachmark makes sure they understand the suggestion is <b>AI-written from the profile</b>.</li>
+        <li style="margin:7px 0;">Builds <b>trust</b> — members know what they're sending, and that they can regenerate or fall back to classic flirts.</li>
+        <li style="margin:7px 0;">Fires <b>once</b> on first flirt-sheet open, then never again.</li>
+        <li style="margin:7px 0;">Direct analog of the Private Photos coachmark (Issue 2).</li>
+      </ul>
+      <p style="font-size:12px; color:#64748b; margin-top:12px;">Suppressed if the member already saw the Farmhand “What's New” announcement (Issue 1 de-dupe).</p>
+    </div>
+  </div>
+
+  <div class="narr"><b>Narration:</b> Farmhand's opener appears with only a small “?” to explain it — and info icons are the lowest-discovery control there is. A once-only coachmark, fired the first time the flirt sheet opens, tells the member what they're looking at: an opener the Farmhand wrote from the other person's profile, which they can send, regenerate, or swap for classic flirts. That's the trust the feature needs to earn its first send.</div>
+  <div class="procon" style="max-width:1050px;">
+    <div class="pros"><h4>Pros</h4><ul><li>Teaches + builds trust at the exact moment of use</li><li>Fires once; not promotional</li><li>Reuses the same coachmark component as Issue 2</li></ul></div>
+    <div class="cons"><h4>Cons / watch-outs</h4><ul><li>Adds one element to an already-new sheet — keep it to one line</li><li>Only reaches members who open the flirt sheet</li><li>Ships with Farmhand GA, not before</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 1 — ISSUE 3 · FARMHAND NUDGE ============ -->
+<section class="slide">
+  <div class="kicker">Issue 3 · Farmhand Assisted Flirts</div>
+  <h1 class="title">A <span style="color:var(--gold)">nudge</span> for members who keep choosing classic flirts</h1>
+  <div style="display:flex; gap:10px; margin-top:10px;"><span class="tag tag-med">Effort · Med</span><span class="tag tag-impact">Impact · re-engages opt-outs</span><span class="tag" style="background:rgba(148,163,184,.15); color:#cbd5e1; border:1px solid #475569;">Gated on Farmhand GA</span></div>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="caption cap-new">On the classic-flirts view, occasionally</div>
+      <div class="phone" style="overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:#fff;">
+          <div style="background:var(--green); color:#fff; font-weight:900; font-size:9px; line-height:1.05; padding:4px 6px; border-radius:5px; text-align:center;">FARMERS<br>ONLY</div>
+          <div style="border:1.5px solid var(--green-border); border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; color:#374151;">🐎 3 online!</div>
+          <div style="width:22px; height:22px; border-radius:999px; background:var(--green);"></div>
+        </div>
+        <div style="height:48px; background:radial-gradient(circle at 50% 40%, #2f8f4e, #1d7138); filter:blur(1px);"></div>
+        <div style="background:#fff; border-radius:18px 18px 0 0; margin-top:-14px; padding:10px 12px 14px;">
+          <div style="width:34px; height:4px; background:#e5e7eb; border-radius:99px; margin:0 auto 8px;"></div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="width:30px; height:30px; border-radius:999px; background:var(--green);"></div>
+            <div><div style="font-size:9px; letter-spacing:.1em; color:#9ca3af; font-weight:700;">FLIRT WITH</div><div style="font-family:Georgia,serif; font-size:15px; color:#1f2937;">farmgal713091823, 29</div></div>
+          </div>
+          <div style="background:var(--green-soft); border:1px solid var(--green-border); border-radius:12px; padding:9px 11px; display:flex; align-items:center; gap:8px; position:relative; margin-bottom:10px;">
+            <span style="font-size:16px;">🌾</span>
+            <div style="flex:1;"><div style="font-size:11px; font-weight:800; color:var(--green);">Let your Farmhand write one</div><div style="font-size:10px; color:#4b5563;">A personalized opener from their profile.</div></div>
+            <button style="background:var(--green); color:#fff; border:none; border-radius:999px; padding:5px 11px; font-size:10px; font-weight:800; white-space:nowrap;">Try it</button>
+            <span style="position:absolute; top:5px; right:7px; color:#9ca3af; font-size:11px;">✕</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="border:1px solid #e5e7eb; border-radius:10px; padding:9px 12px; font-family:Georgia,serif; font-size:13px; color:#374151;">I love your pics.</div>
+            <div style="border:1px solid #e5e7eb; border-radius:10px; padding:9px 12px; font-family:Georgia,serif; font-size:13px; color:#374151;">Let's meet for coffee.</div>
+            <div style="border:1px solid #e5e7eb; border-radius:10px; padding:9px 12px; font-family:Georgia,serif; font-size:13px; color:#374151;">You caught my eye.</div>
+            <div style="text-align:center; color:var(--green); font-weight:700; font-size:12px; margin-top:2px;">More flirts ⌄</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:center;">
+      <div class="caption cap-new">Targeting</div>
+      <ul style="font-size:14px; color:#cbd5e1; padding-left:18px; margin:6px 0 0;">
+        <li style="margin:7px 0;"><b>Who:</b> members in the Farmhand experience who repeatedly pick “classic flirts” or abandon the sheet without sending.</li>
+        <li style="margin:7px 0;"><b>When:</b> on the classic-flirts view — the moment they've turned the AI opener down.</li>
+        <li style="margin:7px 0;"><b>How often:</b> occasional + <b>capped</b> + dismissible; never nags.</li>
+      </ul>
+      <p style="font-size:12px; color:#64748b; margin-top:12px;">Analog of the Private Photos “paid, zero private” nudge (Issue 2) — re-offer the feature to people who could use it but aren't.</p>
+    </div>
+  </div>
+
+  <div class="narr"><b>Narration:</b> Some members reflexively tap through to the classic canned flirts. This is a light, capped nudge that meets them right there — offering to let the Farmhand write a personalized opener instead — without blocking the classic list they came for. It ties to the reject-vs-sent metric the team already plans to watch: if members keep opting out, this is the re-offer.</div>
+  <div class="procon" style="max-width:1050px;">
+    <div class="pros"><h4>Pros</h4><ul><li>Re-engages the exact members who skipped the AI opener</li><li>Doesn't block the classic flirts they wanted</li><li>Dismissible + capped → not naggy</li></ul></div>
+    <div class="cons"><h4>Cons / watch-outs</h4><ul><li>Needs a “kept choosing classic / abandoned” signal to target</li><li>Risk of feeling pushy if the cap is too loose</li><li>Ships with Farmhand GA</li></ul></div>
+  </div>
+</section>
+
+
+</div>
+
+<!-- nav -->
+<div class="navbar">
+  <button class="navbtn" onclick="go(-1)">‹ Prev</button>
+  <div class="dots" id="dots"></div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <span class="counter" id="counter"></span>
+    <button class="navbtn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let i = 0;
+  slides.forEach((_,n)=>{ const d=document.createElement('div'); d.className='dot'+(n===0?' on':''); d.onclick=()=>set(n); dotsWrap.appendChild(d); });
+  const dots = [...dotsWrap.children];
+  function set(n){ i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    window.scrollTo(0,0);
+  }
+  function go(d){ set(i+d); }
+  set(0);
+  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown') go(1); if(e.key==='ArrowLeft'||e.key==='PageUp') go(-1); });
+</script>
+</body>
+</html>
