@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue 1 — Feature Education (R1 + R2)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --green:#1d7138; --green-border:#509a42; --green-soft:#eff5f1; --green-hover:#15803d;
+    --gold:#E8B11E; --gold-deep:#C8901A; --ink:#0f172a;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:#0b1220; color:#e5e7eb;
+        font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  /* deck chrome */
+  .stage{ min-height:100vh; display:flex; flex-direction:column; }
+  .slide{ display:none; flex:1; padding:38px 46px 92px; animation:fade .35s ease; }
+  .slide.active{ display:flex; flex-direction:column; }
+  @keyframes fade{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+  .kicker{ font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:800; }
+  h1.title{ font-size:30px; line-height:1.15; font-weight:800; color:#fff; margin:.35rem 0 0; }
+  .lead{ color:#9ca3af; font-size:15px; max-width:900px; margin-top:.5rem; }
+  .tag{ display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800;
+        padding:3px 10px; border-radius:999px; }
+  .tag-low{ background:rgba(34,197,94,.15); color:#4ade80; border:1px solid rgba(34,197,94,.35); }
+  .tag-med{ background:rgba(234,179,8,.14); color:#facc15; border:1px solid rgba(234,179,8,.35); }
+  .tag-impact{ background:rgba(59,130,246,.14); color:#60a5fa; border:1px solid rgba(59,130,246,.35); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; }
+  .panel{ background:#111a2e; border:1px solid #1e293b; border-radius:16px; padding:18px; }
+  .procon{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .pros,.cons{ border-radius:12px; padding:12px 14px; font-size:13px; }
+  .pros{ background:rgba(34,197,94,.08); border:1px solid rgba(34,197,94,.25); }
+  .cons{ background:rgba(234,179,8,.07); border:1px solid rgba(234,179,8,.22); }
+  .pros h4,.cons h4{ margin:0 0 6px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .pros h4{ color:#4ade80; } .cons h4{ color:#f6c453; }
+  .pros ul,.cons ul{ margin:0; padding-left:16px; color:#cbd5e1; } .pros li,.cons li{ margin:3px 0; }
+  .narr{ background:rgba(255,255,255,.03); border-left:3px solid var(--gold); border-radius:0 10px 10px 0;
+         padding:12px 16px; margin-top:14px; font-size:14px; color:#d1d5db; max-width:1050px; }
+  .narr b{ color:#fff; }
+  .caption{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; margin-bottom:8px; }
+  .cap-now{ color:#94a3b8; } .cap-new{ color:#4ade80; } .cap-bad{ color:#f87171; }
+
+  /* ===== faithful FarmersOnly primitives ===== */
+  .phone{ width:340px; background:#fff; border-radius:26px; border:7px solid #111827;
+          box-shadow:0 12px 40px rgba(0,0,0,.4); overflow:hidden; color:#111827; }
+  .phead{ text-align:center; font-weight:600; color:#1f2937; padding:12px 0 4px; font-size:14px; }
+  .carousel{ display:flex; gap:.7rem; overflow-x:auto; padding:.5rem .8rem; }
+  .tile{ flex:0 0 auto; width:7rem; height:7rem; position:relative; }
+  .photo{ background:linear-gradient(135deg,#cbd5e1,#94a3b8); }
+  .photo2{ background:linear-gradient(135deg,#d8cfc0,#a99e89); }
+  .photo3{ background:linear-gradient(135deg,#cdd8cb,#8fa389); }
+  .blur10{ filter:blur(9px); transform:scale(1.12); }
+  .blur18{ filter:blur(16px); transform:scale(1.12); }
+  .rounded-lg2{ border-radius:.5rem; }
+  .arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:10; width:30px; height:30px;
+          display:grid; place-items:center; background:#e5e7eb; color:#374151; border-radius:999px;
+          box-shadow:0 1px 3px rgba(0,0,0,.2); font-size:14px; }
+  .x{ position:absolute; top:-7px; right:-7px; width:20px; height:20px; display:grid; place-items:center;
+      background:#dc2626; color:#fff; border-radius:999px; font-size:11px; z-index:10; }
+  .star{ position:absolute; bottom:22px; right:6px; width:20px; height:20px; display:grid; place-items:center;
+         background:#fff; border-radius:999px; font-size:11px; z-index:10; }
+  .chip{ font-size:10px; line-height:1; }
+  .ds{ filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
+  .badge-priv{ position:absolute; top:4px; left:4px; background:#fff; color:var(--green);
+               border-radius:999px; padding:2px 5px; z-index:10; }
+  .pill{ position:absolute; bottom:4px; left:4px; z-index:10; border-radius:999px; padding:5px 9px;
+         display:flex; align-items:center; gap:4px; box-shadow:0 1px 4px rgba(0,0,0,.2); font-weight:700; }
+  .pill-make{ background:rgba(255,255,255,.95); color:#4b5563; }
+  .pill-priv{ background:var(--green); color:#fff; }
+  .newrib{ position:absolute; top:-8px; left:-6px; z-index:20; background:var(--gold); color:#3a2c00;
+           font-size:9px; font-weight:900; letter-spacing:.05em; padding:2px 7px; border-radius:999px;
+           box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .lockstack{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+              justify-content:center; gap:6px; }
+  .scrim{ position:absolute; inset:0; background:rgba(0,0,0,.30); }
+  .scrim-grad{ position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,.05) 55%); }
+  .unlockpill{ background:var(--gold); color:#fff; font-weight:800; border-radius:999px;
+               font-size:10px; padding:3px 10px; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .plus{ position:absolute; inset:0; background:rgba(0,0,0,.5); border-radius:.5rem; display:grid;
+         place-items:center; color:#fff; font-size:11px; font-weight:700; }
+
+  /* deck footer nav */
+  .navbar{ position:fixed; bottom:0; left:0; right:0; height:64px; background:#0b1220ee;
+           backdrop-filter:blur(8px); border-top:1px solid #1e293b; display:flex; align-items:center;
+           justify-content:space-between; padding:0 24px; z-index:50; }
+  .dots{ display:flex; gap:7px; }
+  .dot{ width:9px; height:9px; border-radius:999px; background:#334155; cursor:pointer; transition:.2s; }
+  .dot.on{ background:var(--gold); transform:scale(1.25); }
+  .navbtn{ background:#1e293b; color:#e5e7eb; border:1px solid #334155; border-radius:10px;
+           padding:9px 16px; font-weight:700; font-size:13px; cursor:pointer; }
+  .navbtn:hover{ background:#273449; }
+  .counter{ font-size:12px; color:#64748b; font-weight:700; letter-spacing:.05em; }
+  .svglock{ display:block; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lock" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></symbol></svg>
+
+<div class="stage">
+
+<section class="slide">
+  <div class="kicker">Education Layer · Recommendation 1</div>
+  <h1 class="title">A reusable <span style="color:var(--gold)">“NEW” badge system</span> — for every feature, not just this one</h1>
+  <div style="display:flex; gap:10px; margin-top:10px;"><span class="tag tag-low">Effort · Low</span><span class="tag tag-impact">Impact · Compounding — every future release benefits</span></div>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="caption cap-new">Same pip, driven by a shared registry</div>
+      <div class="phone" style="width:300px;">
+        <div style="display:flex; justify-content:space-around; border-bottom:1px solid #e5e7eb; padding:10px 0;">
+          <div style="position:relative; font-size:12px; color:#6b7280;">💬 Chats</div>
+          <div style="position:relative; font-size:12px; color:#6b7280;">🔍 Discover</div>
+          <div style="position:relative; font-size:12px; color:var(--green); font-weight:700;">📷 Photos<span class="newrib" style="top:-10px; right:-14px; left:auto;">NEW</span></div>
+          <div style="position:relative; font-size:12px; color:#6b7280;">⚙︎ Settings</div>
+        </div>
+        <div style="padding:14px; font-size:12px; color:#6b7280; text-align:center;">The nav item that leads to a new feature carries the pip until visited — same component, any surface.</div>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:center;">
+      <div class="caption cap-new">The registry — one source of truth</div>
+      <pre style="font-size:12px; color:#a5b4fc; background:#0b1220; border:1px solid #1e293b; border-radius:10px; padding:12px; overflow:auto; margin:6px 0 0;">features = [
+  { key:'private_photos',
+    surfaces:['nav.photos','tile.lockToggle'],
+    since:'2026-07-01', ttlDays:14 },
+  { key:'&lt;next_feature&gt;', ... },
+]</pre>
+      <ul style="font-size:13px; color:#cbd5e1; padding-left:18px; margin:10px 0 0;">
+        <li style="margin:4px 0;">Add a row → the badge appears everywhere that feature lives.</li>
+        <li style="margin:4px 0;">Per-user seen-set + TTL kills it automatically.</li>
+        <li style="margin:4px 0;">Generalizes slide 3 from one hard-coded flag to a config.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="narr"><b>Narration:</b> Slide 3 fixes <i>this</i> feature; this fixes <i>the pattern</i>. Instead of hand-wiring a flag per release, you add one row to a registry and the “NEW” pip shows up on every surface that feature touches — nav item, control, menu entry — then self-expires per user. It's the lowest-infrastructure piece of the education layer, and it pays off on every launch from here on. Build slide 3 first, then lift it into this.</div>
+  <div class="procon" style="max-width:1050px;">
+    <div class="pros"><h4>Pros</h4><ul><li>Reusable — every future feature gets discovery for free</li><li>No new screens; badges ride existing UI</li><li>Config-driven → PM can add a launch without eng plumbing</li></ul></div>
+    <div class="cons"><h4>Cons / watch-outs</h4><ul><li>Needs a per-user “seen” store (small)</li><li>Passive — surfaces a feature but doesn't explain it (pair with slide 8)</li><li>Discipline needed so everything doesn't wear a NEW badge at once</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Education Layer · Recommendation 2 · ★ the reusable prize</div>
+  <h1 class="title">A one-time <span style="color:var(--gold)">“What's New”</span> sheet on first login after a release</h1>
+  <div style="display:flex; gap:10px; margin-top:10px;"><span class="tag tag-med">Effort · Med</span><span class="tag tag-impact">Impact · Highest reach — reaches users who never open the page</span></div>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="caption cap-new">Debut payload: Private Photos</div>
+      <div class="phone" style="position:relative; height:520px;">
+        <div class="phead">Discover</div>
+        <div style="filter:blur(2px); opacity:.6; padding:0 12px;">
+          <div class="photo3" style="height:300px; border-radius:18px;"></div>
+          <div style="display:flex; gap:.7rem; margin-top:10px;">
+            <div class="photo" style="width:44px; height:44px; border-radius:999px;"></div>
+            <div class="photo2" style="flex:1; height:44px; border-radius:12px;"></div>
+          </div>
+        </div>
+        <div style="position:absolute; inset:0; background:rgba(15,23,42,.45);"></div>
+        <!-- bottom sheet -->
+        <div style="position:absolute; left:0; right:0; bottom:0; background:#fff; border-radius:22px 22px 0 0; padding:18px 18px 22px; box-shadow:0 -8px 30px rgba(0,0,0,.25);">
+          <div style="width:38px; height:4px; background:#e5e7eb; border-radius:99px; margin:0 auto 14px;"></div>
+          <div style="height:96px; border-radius:14px; position:relative; overflow:hidden; margin-bottom:12px;">
+            <div class="photo3 blur10 w-full h-full"></div><div class="scrim"></div>
+            <div class="lockstack"><svg class="ds svglock" style="width:30px;height:30px;color:var(--gold)"><use href="#lock"/></svg></div>
+          </div>
+          <div style="font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-deep);">New</div>
+          <div style="font-size:18px; font-weight:800; color:#111827; margin-top:2px;">Private Photos</div>
+          <div style="font-size:13px; color:#4b5563; margin-top:4px;">Keep some pictures just for your matches. Tap the lock on any photo to make it private.</div>
+          <button style="margin-top:14px; width:100%; background:var(--green); color:#fff; border:none; border-radius:12px; padding:12px; font-weight:800; font-size:14px;">Try it →</button>
+          <button style="margin-top:8px; width:100%; background:none; border:none; color:#9ca3af; font-size:13px; font-weight:600;">Maybe later</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="align-self:center;">
+      <div class="caption cap-new">Why this is the one to invest in</div>
+      <ul style="font-size:14px; color:#cbd5e1; padding-left:18px; margin:6px 0 0;">
+        <li style="margin:7px 0;">Reaches <b>every</b> active user — not just those who wander into the photos page.</li>
+        <li style="margin:7px 0;">One card: image · headline · one line · one CTA that <b>deep-links</b> to the feature.</li>
+        <li style="margin:7px 0;">Shown <b>once</b>, gated by a release version the user hasn't seen.</li>
+        <li style="margin:7px 0;">Build the shell once → every future launch is a content change, not an eng project.</li>
+      </ul>
+      <p style="font-size:12px; color:#64748b; margin-top:12px;">This is the actual answer to “we have no way to educate users on new features.”</p>
+    </div>
+  </div>
+
+  <div class="narr"><b>Narration:</b> The badge (slide 6) surfaces a feature; this one <b>explains</b> it and hands the user a door. It's the highest-reach piece because it doesn't wait for the user to find the right screen — it meets them at login. Keep it to one card and one CTA so it never feels like a wall. Most important: <b>build the shell once and it's the education layer you said we're missing</b> — Private Photos is just its first tenant.</div>
+  <div class="procon" style="max-width:1050px;">
+    <div class="pros"><h4>Pros</h4><ul><li>Highest reach — active users see it regardless of habit</li><li>Explains + deep-links, not just decorates</li><li>Reusable shell → future launches are content-only</li></ul></div>
+    <div class="cons"><h4>Cons / watch-outs</h4><ul><li>Interruptive — must be one-time, skippable, throttled (never &gt;1 per login)</li><li>Needs version-tracking per user + a small content system</li><li>Don't promote a flow with an open bug — see slide 10 caveat</li></ul></div>
+  </div>
+</section>
+
+</div>
+
+<!-- nav -->
+<div class="navbar">
+  <button class="navbtn" onclick="go(-1)">‹ Prev</button>
+  <div class="dots" id="dots"></div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <span class="counter" id="counter"></span>
+    <button class="navbtn" onclick="go(1)">Next ›</button>
+  </div>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let i = 0;
+  slides.forEach((_,n)=>{ const d=document.createElement('div'); d.className='dot'+(n===0?' on':''); d.onclick=()=>set(n); dotsWrap.appendChild(d); });
+  const dots = [...dotsWrap.children];
+  function set(n){ i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    window.scrollTo(0,0);
+  }
+  function go(d){ set(i+d); }
+  set(0);
+  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='PageDown') go(1); if(e.key==='ArrowLeft'||e.key==='PageUp') go(-1); });
+</script>
+</body>
+</html>
